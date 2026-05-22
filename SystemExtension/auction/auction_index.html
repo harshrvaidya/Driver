@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Auction DApp</title>
+</head>
+<body>
+<h2>Decentralized Auction</h2>
+<h3>Place Bid</h3>
+<input type="number" id="bidAmount" placeholder="Enter Bid in Wei">
+<button onclick="placeBid()">Bid</button>
+<h3>Withdraw</h3>
+<button onclick="withdraw()">Withdraw Funds</button>
+<h3>Auction Info</h3>
+<button onclick="getInfo()">Get Info</button>
+<p id="output"></p>
+<button onclick="endAuction()">End Auction (Owner)</button>
+<script src="https://cdn.jsdelivr.net/npm/web3@1.8.2/dist/web3.min.js"></script>
+<script>
+let web3;
+let contract;
+let account;
+// Paste ABI
+const abi = [];
+//  Paste contract address
+const address = "";
+window.onload = async () => {
+    if (window.ethereum) {
+        web3 = new Web3(window.ethereum);
+        await window.ethereum.request({ method: 'eth_requestAccounts' });
+
+        const accounts = await web3.eth.getAccounts();
+        account = accounts[0];
+        contract = new web3.eth.Contract(abi, address);
+    }
+};
+
+async function placeBid() {
+
+    try {
+
+        const amount = document.getElementById("bidAmount").value;
+
+        console.log("Bid amount:", amount);
+
+        await contract.methods.bid().send({
+            from: account,
+            value: amount,
+            gas: 300000
+        });
+
+        alert("Bid placed!");
+
+    } 
+    
+    catch(err) {
+
+        console.log(err);
+
+        alert(err.message);
+    }
+}
+async function withdraw() {
+    await contract.methods.withdraw().send({ from: account });
+    alert("Withdraw Successful!");
+}
+async function endAuction() {
+    await contract.methods.endAuction().send({ from: account });
+    alert("Auction Ended!");
+}
+async function getInfo() {
+    const highestBid = await contract.methods.highestBid().call();
+    const highestBidder = await contract.methods.highestBidder().call();
+    const timeLeft = await contract.methods.getTimeLeft().call();
+    document.getElementById("output").innerText =
+        "Highest Bid: " + highestBid +
+        "\nHighest Bidder: " + highestBidder +
+        "\nTime Left: " + timeLeft + " seconds";
+}
+</script>
+
+</body>
+</html>
